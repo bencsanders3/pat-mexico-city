@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pat's Mexico City List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: field-map concept, read in trip order. Home base (the Ritz) is the origin; every place carries
+   range + bearing from it. Phone: header → map → Friday → Saturday → Sunday → notes.
+   Desktop: sticky map on the left, the days on the right. Pins are colored by day. */
+:root {
+  --bg: #F1F3EE;
+  --surface: #FFFFFF;
+  --ink: #17201B;
+  --muted: #5A655E;
+  --line: #D6DBD2;
+  --map-bg: #E7EBE2;
+  --park: #CFE0C7;
+  --road: #FFFFFF;
+  --ring: #9FAAA2;
+  --fri: #3446B5;       /* Friday lucha night · indigo */
+  --chap: #0B7560;      /* Chapultepec · park green */
+  --polanco: #C4105C;   /* Polanco · rosa mexicano */
+  --roma: #A86400;      /* Roma & Condesa · marigold */
+  --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412; --surface: #182019; --ink: #E7ECE7; --muted: #9AA69E; --line: #2B352F;
+    --map-bg: #151B17; --park: #1E3125; --road: #2C3730; --ring: #4D5A52;
+    --fri: #93A1FF; --chap: #3FCFA6; --polanco: #FF5C9A; --roma: #F2AE45;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412; --surface: #182019; --ink: #E7ECE7; --muted: #9AA69E; --line: #2B352F;
+  --map-bg: #151B17; --park: #1E3125; --road: #2C3730; --ring: #4D5A52;
+  --fri: #93A1FF; --chap: #3FCFA6; --polanco: #FF5C9A; --roma: #F2AE45;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1160px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 56px;
+  display: grid; gap: 28px;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--polanco); outline-offset: 2px; border-radius: 4px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+
+/* Header */
+header.hero { display: grid; gap: 14px; }
+.hero h1 {
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(46px, 10vw, 112px); line-height: .88; letter-spacing: .005em; margin: 0; text-wrap: balance;
+}
+.hero h1 .accent { color: var(--polanco); }
+.bluf {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--polanco);
+  border-radius: 10px; padding: 14px 16px; max-width: 760px;
+}
+.bluf-label {
+  font-family: var(--font-mono); font-weight: 500; font-size: 13px; letter-spacing: .14em; color: var(--polanco);
+  padding-top: 3px;
+}
+.bluf ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 16px; }
+.bluf b { font-weight: 600; }
+@media (max-width: 520px) { .bluf { grid-template-columns: minmax(0, 1fr); } }
+.hero .lede { max-width: 62ch; font-size: 17px; margin: 0; }
+.base {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 10px; font-size: 15px;
+}
+.base .star { font-family: var(--font-mono); font-size: 13px; }
+.base b { font-weight: 600; }
+
+/* Two-column on desktop, map first on phone */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.mapcol { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 10px; }
+@media (max-width: 900px) { .mapcol { position: static; } }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab {
+  font: 600 13px/1 var(--font-body); padding: 9px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.mapframe {
+  background: var(--map-bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  aspect-ratio: 1000 / 760; max-width: 100%;
+}
+.mapframe svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.mapnote { font-size: 12px; color: var(--muted); margin: 0; }
+
+svg .park { fill: var(--park); }
+svg .road { stroke: var(--road); fill: none; stroke-linecap: round; }
+svg .roadlabel { fill: var(--muted); font-family: var(--font-mono); letter-spacing: .08em; }
+svg .ring { stroke: var(--ring); fill: none; stroke-dasharray: 4 5; }
+svg .ringlabel { fill: var(--muted); font-family: var(--font-mono); }
+svg .hood { fill: var(--muted); font-family: var(--font-display); font-weight: 600; letter-spacing: .14em; opacity: .75; }
+svg .landmark { fill: var(--muted); font-family: var(--font-body); font-style: italic; }
+svg .pin { cursor: pointer; }
+svg .pin circle { stroke: var(--surface); }
+svg .pin text { fill: #fff; font-family: var(--font-mono); font-weight: 500; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+svg .pin.dim { opacity: .16; }
+svg .pin.sel circle { stroke: var(--ink); }
+svg .pinlabel { fill: var(--ink); font-family: var(--font-body); font-weight: 600; paint-order: stroke; stroke: var(--map-bg); stroke-linejoin: round; pointer-events: none; }
+svg .home path { fill: var(--ink); }
+svg .homelabel { fill: var(--ink); font-family: var(--font-mono); font-weight: 500; paint-order: stroke; stroke: var(--map-bg); stroke-linejoin: round; }
+
+.mapnote b { color: var(--ink); font-weight: 600; }
+.maplegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.maplegend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Blocks: an attraction, then eat & drink near it */
+.block { display: grid; gap: 10px; }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 6px; }
+.block-head h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 24px; text-transform: uppercase; letter-spacing: .05em; }
+.block-head span { color: var(--muted); font-size: 14px; }
+.card.anchor {
+  background: color-mix(in srgb, var(--c) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--c) 35%, var(--line));
+}
+.card.anchor h3 { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; }
+.num.diamond { border-radius: 6px; transform: rotate(45deg); width: 26px; height: 26px; margin: 4px 3px 0; }
+.num.diamond > span { transform: rotate(-45deg); }
+.nearby-head { display: grid; gap: 2px; margin: 6px 0 0 14px; padding-left: 12px; border-left: 2px solid var(--c); }
+.nearby-head b { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); font-weight: 500; }
+.nearby-head span { font-size: 14px; color: var(--muted); }
+.nearby { display: grid; gap: 8px; margin-left: 14px; padding-left: 12px; border-left: 2px solid var(--c); }
+.nearby .card { padding: 12px 14px; }
+.nearby .card h3 { font-size: 16px; }
+.nearby .note { font-size: 14.5px; }
+.tag.kind { border-color: var(--c); color: var(--c); }
+
+/* Detail sheet: bottom sheet on phones, centered panel on wider screens */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 14, 12, .45); z-index: 40; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  max-height: 82vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink);
+  border-top: 4px solid var(--c); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .18);
+  padding-top: 14px;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 12px; align-content: start;
+  animation: rise .18s ease-out;
+}
+@keyframes rise { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .sheet {
+    left: 50%; right: auto; bottom: auto; top: 50%; width: min(540px, 92vw);
+    transform: translate(-50%, -50%); border-radius: 14px; animation: none;
+  }
+}
+.back {
+  justify-self: start; font: 600 14px/1 var(--font-body); color: var(--ink); cursor: pointer;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.back:hover { border-color: var(--ink); }
+.sheet .when { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.sheet-title { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+.sheet-title .num { grid-row: auto; margin-top: 0; width: 34px; height: 34px; font-size: 14px; cursor: default; }
+.sheet h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.sheet .note { font-size: 16px; }
+.sheet .rangeblock { display: grid; gap: 2px; }
+
+/* Days */
+.days { display: grid; gap: 36px; }
+.day { display: grid; gap: 12px; scroll-margin-top: 12px; }
+.day-head { display: grid; gap: 4px; border-top: 4px solid var(--c); padding-top: 10px; }
+.day-head .when { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.day-head h2 {
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+  font-size: 36px; line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance;
+}
+.day-head p { margin: 2px 0 0; color: var(--muted); font-size: 15px; max-width: 60ch; }
+.group-title {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 8px 0 -2px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; scroll-margin-top: 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card.sel { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+.num {
+  grid-row: span 3; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #fff;
+  display: grid; place-items: center; font: 500 13px/1 var(--font-mono); margin-top: 1px; cursor: pointer; border: 0;
+}
+.num.blank { background: transparent; border: 2px dashed var(--c); cursor: default; }
+.card-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.card h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.range { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note { margin: 0; font-size: 15px; max-width: 62ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.tag {
+  font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  padding: 5px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted);
+}
+.tag.reserve { border-color: var(--polanco); color: var(--polanco); }
+.tag.src { background: var(--bg); }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); text-decoration: none; padding: 9px 12px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); white-space: nowrap;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Field notes */
+.notes-wrap { display: grid; gap: 12px; }
+.notes-wrap h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 30px; margin: 0; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px; }
+.notes div { border-top: 1px solid var(--line); padding-top: 10px; }
+.notes b { display: block; font-size: 15px; margin-bottom: 2px; }
+.notes p { margin: 0; font-size: 14px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
+
+@media (max-width: 520px) {
+  .hero .lede { font-size: 16px; }
+  .day-head h2 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Mexico City · Dec 18–20, 2026 · For Pat</div>
+    <h1>Mexico City</h1>
+    <div class="bluf">
+      <span class="bluf-label">BLUF</span>
+      <ul>
+        <li>The <b>Anthropology museum</b> was awesome. <b>Chapultepec Castle</b> is easy and can be done in as little as an hour.</li>
+        <li>Best tacos we had: <b>Maizajo</b> (taco bar) and <b>La Bonvi</b> (sit-down, upscale). Two different vibes in two different neighborhoods, and both are among the trendiest taco spots in the city right now.</li>
+        <li>You can't go wrong with <b>Polanco</b> or <b>Roma Norte</b>. We walked around Roma Norte a lot and Polanco less, and liked both.</li>
+        <li>Depending on how long you have on Sunday, <b>bazaars</b> pop up all over the city. We went to one in Roma Norte that was pretty cool.</li>
+      </ul>
+    </div>
+    <div class="base">
+      <span class="star">★ HOME BASE</span>
+      <span><b>The Ritz-Carlton</b> · Paseo de la Reforma 509, at the edge of Chapultepec Park</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="mapcol">
+      <div class="tabs" role="group" aria-label="Show on the map">
+        <button class="tab" data-day="all" aria-pressed="true">All</button>
+        <button class="tab" data-day="fri" aria-pressed="false"><i class="dot" style="background:var(--fri)"></i>Friday</button>
+        <button class="tab" data-day="chap" aria-pressed="false"><i class="dot" style="background:var(--chap)"></i>Chapultepec</button>
+        <button class="tab" data-day="polanco" aria-pressed="false"><i class="dot" style="background:var(--polanco)"></i>Polanco</button>
+        <button class="tab" data-day="roma" aria-pressed="false"><i class="dot" style="background:var(--roma)"></i>Roma &amp; Condesa</button>
+      </div>
+      <div class="mapframe"><svg id="map" viewBox="0.0 0.0 1000.0 760.0" role="img" aria-label="Map of the recommended places around the Ritz-Carlton Mexico City"><g><path class="park" d="M40.0,372.4 L200.0,348.6 L312.0,324.9 L420.8,321.5 L504.0,348.6 L510.4,399.5 L456.0,467.4 L356.8,535.2 L216.0,565.8 L80.0,497.9 L24.0,362.2 Z"></path><path class="park" d="M596.8,548.8 L635.2,548.8 L638.4,586.1 L596.8,586.1 Z"></path><path class="park" d="M171.2,248.5 L196.8,248.5 L196.8,277.4 L171.2,277.4 Z"></path><path class="road" d="M32.0,362.2 L200.0,338.4 L304.0,314.7 L350.4,304.5 L520.0,355.4 L596.8,328.3 L652.8,307.9 L760.0,257.0 L888.0,189.1" stroke-width="7"></path><path class="road" d="M72.0,219.7 L200.0,226.5 L360.0,236.6 L464.0,245.1" stroke-width="4"></path><path class="road" d="M848.0,87.3 L776.0,257.0 L712.0,426.7 L651.2,596.3 L608.0,732.0" stroke-width="5"></path><circle class="ring" cx="523.5199999999622" cy="356.0786159473312" r="152.4031674876996" data-sw="1" stroke-width="2.2222222222222223"></circle><circle class="ring" cx="523.5199999999622" cy="356.0786159473312" r="304.8063349753992" data-sw="1" stroke-width="2.2222222222222223"></circle><circle class="ring" cx="523.5199999999622" cy="356.0786159473312" r="457.2095024630988" data-sw="1" stroke-width="2.2222222222222223"></circle><circle cx="653.2799999999952" cy="307.8965374299118" r="6.666666666666667" fill="var(--muted)" data-r="3"></circle></g><g><text class="roadlabel" x="747.2000000000207" y="246.820663252903" text-anchor="middle" transform="rotate(-32 747.2000000000207 246.820663252903)" data-fs="10" font-size="18.88888888888889">PASEO DE LA REFORMA</text><text class="roadlabel" x="400.00000000009095" y="216.28272616433833" text-anchor="middle" transform="rotate(-2 400.00000000009095 216.28272616433833)" data-fs="10" font-size="18.88888888888889">MASARYK</text><text class="roadlabel" x="680.0000000000637" y="664.1724701292703" text-anchor="middle" transform="rotate(-74 680.0000000000637 664.1724701292703)" data-fs="10" font-size="18.88888888888889">AV. INSURGENTES</text><text class="ringlabel" x="527.5199999999622" y="199.67544845963158" data-fs="10" font-size="18.88888888888889">1 KM</text><text class="ringlabel" x="527.5199999999622" y="47.27228097193199" data-fs="10" font-size="18.88888888888889">2 KM</text><text class="ringlabel" x="527.5199999999622" y="-105.1308865157676" data-fs="10" font-size="18.88888888888889">3 KM</text><text class="hood" x="231.9999999999709" y="124.66891489882514" text-anchor="middle" data-fs="15" font-size="26.666666666666668">POLANCO</text><text class="hood" x="799.9999999999545" y="270.5723920994706" text-anchor="middle" data-fs="15" font-size="26.666666666666668">JUÁREZ</text><text class="hood" x="759.9999999999909" y="511.4827846866881" text-anchor="middle" data-fs="15" font-size="26.666666666666668">ROMA NORTE</text><text class="hood" x="455.9999999999036" y="630.2414289197675" text-anchor="middle" data-fs="15" font-size="26.666666666666668">CONDESA</text><text class="hood" x="880.0000000001091" y="435.137941965397" text-anchor="middle" data-fs="15" font-size="26.666666666666668">DOCTORES</text><text class="hood" x="152.00000000004366" y="33.055103633251676" text-anchor="middle" data-fs="15" font-size="26.666666666666668">NUEVO POLANCO</text><text class="landmark" x="256.0000000000855" y="494.5172640819367" text-anchor="middle" data-fs="12" font-size="21.333333333333336">Bosque de Chapultepec</text><text class="landmark" x="652.8000000000702" y="290.9310168251603" text-anchor="middle" data-fs="12" font-size="21.333333333333336">Ángel de la Independencia</text></g><g class="home"><path d="M523.5,328.3 L530.9,346.0 L549.9,347.5 L535.4,359.9 L539.8,378.6 L523.5,368.6 L507.2,378.6 L511.6,359.9 L497.1,347.5 L516.2,346.0Z"></path><text class="homelabel" text-anchor="middle" x="523.5199999999622" y="314.4119492806645" font-size="22.22222222222222" stroke-width="6.666666666666667">THE RITZ-CARLTON</text></g><g><g class="pin" tabindex="0" role="button" aria-label="1. Lucha libre at Arena México"><rect fill="var(--fri)" transform="rotate(45 903.9999999999964 348.44413167519)" x="885.9999999999964" y="330.44413167519" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="903.9999999999964" y="348.44413167519" font-size="23.333333333333336">1</text></g><g class="pin" tabindex="0" role="button" aria-label="2. Hanky Panky"><circle cx="845.6000000001039" cy="307.21791660568795" fill="var(--fri)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="845.6000000001039" y="307.21791660568795" font-size="23.333333333333336">2</text></g><g class="pin" tabindex="0" role="button" aria-label="3. La Vista"><circle cx="818.4000000001105" cy="334.87171519143703" fill="var(--fri)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="818.4000000001105" y="334.87171519143703" font-size="23.333333333333336">3</text></g><g class="pin" tabindex="0" role="button" aria-label="4. Ruido"><circle cx="760.3200000000925" cy="315.36136649601207" fill="var(--fri)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="760.3200000000925" y="315.36136649601207" font-size="23.333333333333336">4</text></g><g class="pin" tabindex="0" role="button" aria-label="5. Tacos Atarantados"><circle cx="799.199999999928" cy="460.0772572543111" fill="var(--fri)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="799.199999999928" y="460.0772572543111" font-size="23.333333333333336">5</text></g><g class="pin" tabindex="0" role="button" aria-label="6. Museo Nacional de Antropología"><rect fill="var(--chap)" transform="rotate(45 349.60000000000946 322.3172299439294)" x="331.60000000000946" y="304.3172299439294" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="349.60000000000946" y="322.3172299439294" font-size="23.333333333333336">6</text></g><g class="pin" tabindex="0" role="button" aria-label="7. Castillo de Chapultepec"><rect fill="var(--chap)" transform="rotate(45 422.55999999997584 418.85104218486936)" x="404.55999999997584" y="400.85104218486936" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="422.55999999997584" y="418.85104218486936" font-size="23.333333333333336">7</text></g><g class="pin" tabindex="0" role="button" aria-label="8. Entremar"><circle cx="339.20000000011896" cy="192.5309973177104" fill="var(--chap)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="339.20000000011896" y="192.5309973177104" font-size="23.333333333333336">8</text></g><g class="pin" tabindex="0" role="button" aria-label="9. Toledo Rooftop"><circle cx="585.9199999999873" cy="391.7062092173032" fill="var(--chap)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="585.9199999999873" y="391.7062092173032" font-size="23.333333333333336">9</text></g><g class="pin" tabindex="0" role="button" aria-label="10. Sonora Grill Prime Masaryk"><rect fill="var(--polanco)" transform="rotate(45 200.00000000004547 221.37238234580596)" x="182.00000000004547" y="203.37238234580596" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="200.00000000004547" y="221.37238234580596" font-size="23.333333333333336">10</text></g><g class="pin" tabindex="0" role="button" aria-label="11. Museo Jumex"><rect fill="var(--polanco)" transform="rotate(45 77.76000000012573 78.0137332357737)" x="59.76000000012573" y="60.0137332357737" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="77.76000000012573" y="78.0137332357737" font-size="23.333333333333336">11</text></g><g class="pin" tabindex="0" role="button" aria-label="12. Museo Soumaya"><rect fill="var(--polanco)" transform="rotate(45 62.87999999995009 74.11166349671282)" x="44.87999999995009" y="56.11166349671282" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="62.87999999995009" y="74.11166349671282" font-size="23.333333333333336">12</text></g><g class="pin" tabindex="0" role="button" aria-label="13. Antara"><rect fill="var(--polanco)" transform="rotate(45 99.68000000003485 105.66753182152279)" x="81.68000000003485" y="87.66753182152279" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="99.68000000003485" y="105.66753182152279" font-size="23.333333333333336">13</text></g><g class="pin" tabindex="0" role="button" aria-label="14. La Bonvi"><circle cx="178.56000000006134" cy="206.2730690075645" fill="var(--polanco)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="178.56000000006134" y="206.2730690075645" font-size="23.333333333333336">14</text></g><g class="pin" tabindex="0" role="button" aria-label="15. La Buena Barra"><circle cx="238.23999999990517" cy="228.83721141184594" fill="var(--polanco)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="238.23999999990517" y="228.83721141184594" font-size="23.333333333333336">15</text></g><g class="pin" tabindex="0" role="button" aria-label="16. Churrería El Moro"><circle cx="195.9999999999127" cy="261.2413557669206" fill="var(--polanco)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="195.9999999999127" y="261.2413557669206" font-size="23.333333333333336">16</text></g><g class="pin" tabindex="0" role="button" aria-label="17. Limantour"><circle cx="181.60000000011678" cy="248.5172153133721" fill="var(--polanco)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="181.60000000011678" y="248.5172153133721" font-size="23.333333333333336">17</text></g><g class="pin" tabindex="0" role="button" aria-label="18. Librería Castelar"><circle cx="161.2800000000334" cy="251.57100902222857" fill="var(--polanco)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="161.2800000000334" y="251.57100902222857" font-size="23.333333333333336">18</text></g><g class="pin" tabindex="0" role="button" aria-label="19. Parque México"><rect fill="var(--roma)" transform="rotate(45 619.0400000000409 564.7545193855149)" x="601.0400000000409" y="546.7545193855149" width="36" height="36" rx="5.555555555555555" stroke-width="4.444444444444445"></rect><text x="619.0400000000409" y="564.7545193855149" font-size="23.333333333333336">19</text></g><g class="pin" tabindex="0" role="button" aria-label="20. Maque"><circle cx="596.4799999999286" cy="590.2028002926119" fill="var(--roma)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="596.4799999999286" y="590.2028002926119" font-size="23.333333333333336">20</text></g><g class="pin" tabindex="0" role="button" aria-label="21. Maizajo"><circle cx="485.7600000000275" cy="512.5007159229334" fill="var(--roma)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="485.7600000000275" y="512.5007159229334" font-size="23.333333333333336">21</text></g><g class="pin" tabindex="0" role="button" aria-label="22. El Califa"><circle cx="575.5200000000967" cy="659.5917795659857" fill="var(--roma)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="575.5200000000967" y="659.5917795659857" font-size="23.333333333333336">22</text></g><g class="pin" tabindex="0" role="button" aria-label="23. Contramar"><circle cx="660.8000000001084" cy="435.137941965397" fill="var(--roma)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="660.8000000001084" y="435.137941965397" font-size="23.333333333333336">23</text></g><g class="pin" tabindex="0" role="button" aria-label="24. La Mezcalería"><circle cx="693.2799999999588" cy="414.7793172397073" fill="var(--roma)" r="22.22222222222222" stroke-width="4.444444444444445"></circle><text x="693.2799999999588" y="414.7793172397073" font-size="23.333333333333336">24</text></g></g><text class="pinlabel"></text></svg></div>
+      <div class="maplegend" aria-label="Map key">
+        <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" transform="rotate(45 7 7)" fill="var(--muted)"/></svg>Things to do</span>
+        <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="var(--muted)"/></svg>Eat &amp; drink</span>
+        <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1l1.8 3.9 4.2.5-3.1 2.9.8 4.2L7 10.4 3.3 12.5l.8-4.2L1 5.4l4.2-.5z" fill="var(--ink)"/></svg>Your hotel</span>
+      </div>
+      <p class="mapnote"><b>Tap a numbered pin for details.</b> A simplified map for getting your bearings. Distances are straight-line from the hotel, and the Apple Maps and Google Maps buttons give real directions.</p>
+    </div>
+
+    <div class="days" id="days"><section class="day" id="day-fri" style="--c: var(--fri);"><div class="day-head"><span class="when">Friday · Dec 18</span><h2>Lucha night</h2><p>You've got lucha libre at Arena México.</p></div><div class="block" id="area-fri" style="--c: var(--fri);"><div class="block-head"><h3>Arena México</h3><span>Doctores, about 10 minutes by Uber</span></div><article class="card anchor" id="place-arena">
+    <button class="num diamond" aria-label="Show Lucha libre at Arena México on the map"><span>1</span></button>
+    <div class="card-top"><h3>Lucha libre at Arena México</h3><span class="range">2.5 km E of the hotel · Uber</span></div>
+    <p class="note">A highlight of our trip.</p>
+    <div class="meta">
+      <span class="tag kind">Lucha libre</span>
+      <span class="tag src">We went</span>
+      
+      <span class="tag">Fri 8:30pm</span><span class="tag">Cash</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Lucha%20libre%20at%20Arena%20M%C3%A9xico&amp;ll=19.42461,-99.152" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Arena%20M%C3%A9xico%2C%20Doctor%20Lavista%20197%2C%20Doctores%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><div class="nearby-head"><b>Eat &amp; drink nearby</b><span>All a few minutes from the arena, so they work the same night.</span></div><div class="nearby"><article class="card" id="place-hanky">
+    <button class="num" aria-label="Show Hanky Panky on the map"><span>2</span></button>
+    <div class="card-top"><h3>Hanky Panky</h3><span class="range">0.5 km from the arena</span></div>
+    <p class="note">A world-ranked speakeasy. It was packed when we walked up on a Thursday; reservations help.</p>
+    <div class="meta">
+      <span class="tag kind">Drinks</span>
+      <span class="tag src">We went</span>
+      <span class="tag reserve">Book ahead</span>
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Hanky%20Panky&amp;ll=19.42704,-99.15565" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Hanky%20Panky%20Cocktail%20Bar%2C%20Tur%C3%ADn%2052%2C%20Ju%C3%A1rez%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/r/hanky-panky-cocktail-bar-ciudad-de-mexico" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article><article class="card" id="place-lavista">
+    <button class="num" aria-label="Show La Vista on the map"><span>3</span></button>
+    <div class="card-top"><h3>La Vista</h3><span class="range">0.6 km from the arena</span></div>
+    <p class="note">Small, inventive cocktail bar. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations.</p>
+    <div class="meta">
+      <span class="tag kind">Drinks</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      <span class="tag reserve">Book ahead</span>
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=La%20Vista&amp;ll=19.42541,-99.15735" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Vista%20Bar%2C%20Dinamarca%2086%2C%20Ju%C3%A1rez%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-ruido">
+    <button class="num" aria-label="Show Ruido on the map"><span>4</span></button>
+    <div class="card-top"><h3>Ruido</h3><span class="range">1.0 km from the arena</span></div>
+    <p class="note">Vinyl listening bar with good food and a great room. One of our favorite bars of the trip. It fills up later in the evening.</p>
+    <div class="meta">
+      <span class="tag kind">Drinks</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      <span class="tag reserve">Book ahead</span>
+      <span class="tag">Wed–Sat from 6pm</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Ruido&amp;ll=19.42656,-99.16098" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Ruido%2C%20Havre%2042%2C%20Ju%C3%A1rez%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/r/ruido-juarez" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article><article class="card" id="place-atarantados">
+    <button class="num" aria-label="Show Tacos Atarantados on the map"><span>5</span></button>
+    <div class="card-top"><h3>Tacos Atarantados</h3><span class="range">1.0 km from the arena</span></div>
+    <p class="note">Northern-style tacos into the small hours, and the house fries were a surprise hit.</p>
+    <div class="meta">
+      <span class="tag kind">Late tacos</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Open late</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Tacos%20Atarantados&amp;ll=19.41803,-99.15855" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Tacos%20Atarantados%2C%20C%C3%B3rdoba%20113%2C%20Roma%20Norte%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article></div></div></section><section class="day" id="day-around" style="--c: var(--ink);"><div class="day-head"><span class="when">Whenever you have time</span><h2>Around the city</h2><p>A few parts of town worth a look, each with its own things to do and good places to eat and drink nearby.</p></div><div class="block" id="area-chap" style="--c: var(--chap);"><div class="block-head"><h3>Chapultepec</h3><span>Walking distance from the hotel</span></div><article class="card anchor" id="place-antropologia">
+    <button class="num diamond" aria-label="Show Museo Nacional de Antropología on the map"><span>6</span></button>
+    <div class="card-top"><h3>Museo Nacional de Antropología</h3><span class="range">1.2 km W of the hotel · ~20 min walk</span></div>
+    <p class="note">Our favorite sight in the city. The Teotihuacan and Mexica halls are the standouts, and it rewards a couple of hours.</p>
+    <div class="meta">
+      <span class="tag kind">Museum</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Closed Mon</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Museo%20Nacional%20de%20Antropolog%C3%ADa&amp;ll=19.42615,-99.18665" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Museo%20Nacional%20de%20Antropolog%C3%ADa%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card anchor" id="place-castillo">
+    <button class="num diamond" aria-label="Show Castillo de Chapultepec on the map"><span>7</span></button>
+    <div class="card-top"><h3>Castillo de Chapultepec</h3><span class="range">0.8 km SW of the hotel · ~10 min walk</span></div>
+    <p class="note">A hilltop castle in the park with views straight down Reforma. Mornings are quieter, and it's an uphill walk to the top.</p>
+    <div class="meta">
+      <span class="tag kind">Castle &amp; park</span>
+      <span class="tag src">We went</span>
+      
+      <span class="tag">Closed Mon</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Castillo%20de%20Chapultepec&amp;ll=19.42046,-99.18209" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Castillo%20de%20Chapultepec%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><div class="nearby-head"><b>Eat &amp; drink nearby</b><span>Seafood just north of the museum, and a rooftop on the way back to the hotel.</span></div><div class="nearby"><article class="card" id="place-entremar">
+    <button class="num" aria-label="Show Entremar on the map"><span>8</span></button>
+    <div class="card-top"><h3>Entremar</h3><span class="range">1.6 km NW of the hotel · ~25 min walk</span></div>
+    <p class="note">Contramar's Polanco twin, with the same menu, and easier to book. The tuna tostadas are the famous dish.</p>
+    <div class="meta">
+      <span class="tag kind">Seafood</span>
+      <span class="tag src">We went</span>
+      <span class="tag reserve">Book ahead</span>
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Entremar&amp;ll=19.4338,-99.1873" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Entremar%2C%20Hegel%20307%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/r/entremar-mexico-city" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article><article class="card" id="place-toledo">
+    <button class="num" aria-label="Show Toledo Rooftop on the map"><span>9</span></button>
+    <div class="card-top"><h3>Toledo Rooftop</h3><span class="range">0.5 km SE of the hotel · ~5 min walk</span></div>
+    <p class="note">Rooftop drinks a short walk from the hotel. We got a walk-in table on a Thursday; weekends are busier.</p>
+    <div class="meta">
+      <span class="tag kind">Rooftop drinks</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Open daily from 1pm</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Toledo%20Rooftop&amp;ll=19.42206,-99.17188" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Toledo%20Rooftop%2C%20Avenida%20Chapultepec%20461%2C%20Ju%C3%A1rez%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/r/toledo-rooftop-ciudad-de-mexico" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article></div></div><div class="block" id="area-polanco" style="--c: var(--polanco);"><div class="block-head"><h3>Polanco</h3><span>Polished and walkable, about 10 minutes by Uber</span></div><article class="card anchor" id="place-sonora">
+    <button class="num diamond" aria-label="Show Sonora Grill Prime Masaryk on the map"><span>10</span></button>
+    <div class="card-top"><h3>Sonora Grill Prime Masaryk</h3><span class="range">2.3 km NW of the hotel · Uber</span></div>
+    <p class="note">A lively steakhouse with sports on the TVs. Texas vs. Boise State kicks off at 2:30pm here, the same clock as Austin, so it could be a spot to catch it. A quick call can confirm they'll have it on.</p>
+    <div class="meta">
+      <span class="tag kind">Texas game · 2:30pm</span>
+      <span class="tag src">Local pick</span>
+      
+      <span class="tag">Sports on TV</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Sonora%20Grill%20Prime%20Masaryk&amp;ll=19.4321,-99.196" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Sonora%20Grill%20Prime%20Masaryk%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/r/sonora-prime-masaryk-mexico-1" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article><article class="card anchor" id="place-jumex">
+    <button class="num diamond" aria-label="Show Museo Jumex on the map"><span>11</span></button>
+    <div class="card-top"><h3>Museo Jumex</h3><span class="range">3.4 km NW of the hotel · Uber</span></div>
+    <p class="note">Contemporary art in Nuevo Polanco, across the plaza from Soumaya and next to Antara.</p>
+    <div class="meta">
+      <span class="tag kind">Museum</span>
+      <span class="tag src">Local pick</span>
+      
+      <span class="tag">Modern art</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Museo%20Jumex&amp;ll=19.44055,-99.20364" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Museo%20Jumex%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card anchor" id="place-soumaya">
+    <button class="num diamond" aria-label="Show Museo Soumaya on the map"><span>12</span></button>
+    <div class="card-top"><h3>Museo Soumaya</h3><span class="range">3.5 km NW of the hotel · Uber</span></div>
+    <p class="note">Free entry, and the silver-tiled building is worth seeing on its own.</p>
+    <div class="meta">
+      <span class="tag kind">Museum</span>
+      <span class="tag src">Local pick</span>
+      
+      <span class="tag">Free</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Museo%20Soumaya&amp;ll=19.44078,-99.20457" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Museo%20Soumaya%2C%20Plaza%20Carso%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card anchor" id="place-antara">
+    <button class="num diamond" aria-label="Show Antara on the map"><span>13</span></button>
+    <div class="card-top"><h3>Antara</h3><span class="range">3.2 km NW of the hotel · Uber</span></div>
+    <p class="note">An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink.</p>
+    <div class="meta">
+      <span class="tag kind">Shopping</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Antara&amp;ll=19.43892,-99.20227" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Antara%20Fashion%20Hall%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><div class="nearby-head"><b>Eat &amp; drink nearby</b><span>Most of it sits around Parque Lincoln, a short walk from the museums.</span></div><div class="nearby"><article class="card" id="place-bonvi">
+    <button class="num" aria-label="Show La Bonvi on the map"><span>14</span></button>
+    <div class="card-top"><h3>La Bonvi</h3><span class="range">0.4 km from Parque Lincoln</span></div>
+    <p class="note">Picaña tacos and a dressed-up crowd. Our local friend's first pick for tacos.</p>
+    <div class="meta">
+      <span class="tag kind">Tacos</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Dressed up</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=La%20Bonvi&amp;ll=19.43299,-99.19734" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Bonvi%2C%20Anatole%20France%20139%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-buenabarra">
+    <button class="num" aria-label="Show La Buena Barra on the map"><span>15</span></button>
+    <div class="card-top"><h3>La Buena Barra</h3><span class="range">0.4 km from Parque Lincoln</span></div>
+    <p class="note">A Mexican grill on Masaryk. Our local friend recommends it over the Argentine steakhouses down the block.</p>
+    <div class="meta">
+      <span class="tag kind">Mexican grill</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=La%20Buena%20Barra&amp;ll=19.43166,-99.19361" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Buena%20Barra%2C%20Arist%C3%B3teles%20124%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="https://www.opentable.com/la-buena-barra-polanco" target="_blank" rel="noopener">Reserve</a></span>
+    </div></article><article class="card" id="place-moro">
+    <button class="num" aria-label="Show Churrería El Moro on the map"><span>16</span></button>
+    <div class="card-top"><h3>Churrería El Moro</h3><span class="range">0.1 km from Parque Lincoln</span></div>
+    <p class="note">Churros and hot chocolate by Parque Lincoln, a classic since 1935.</p>
+    <div class="meta">
+      <span class="tag kind">Churros</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Churrer%C3%ADa%20El%20Moro&amp;ll=19.42975,-99.19625" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Churrer%C3%ADa%20El%20Moro%2C%20Julio%20Verne%2090%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-limantour">
+    <button class="num" aria-label="Show Limantour on the map"><span>17</span></button>
+    <div class="card-top"><h3>Limantour</h3><span class="range">0.1 km from Parque Lincoln</span></div>
+    <p class="note">One of the city's best-known cocktail bars, a block from Parque Lincoln, with lots of other bars in walking distance.</p>
+    <div class="meta">
+      <span class="tag kind">Cocktails</span>
+      <span class="tag src">Local pick</span>
+      
+      <span class="tag">Outdoor seats</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Limantour&amp;ll=19.4305,-99.19715" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Licorer%C3%ADa%20Limantour%2C%20Oscar%20Wilde%209%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-castelar">
+    <button class="num" aria-label="Show Librería Castelar on the map"><span>18</span></button>
+    <div class="card-top"><h3>Librería Castelar</h3><span class="range">0.2 km from Parque Lincoln</span></div>
+    <p class="note">A speakeasy hidden behind a bookshelf, in the same building as El Japonez.</p>
+    <div class="meta">
+      <span class="tag kind">Speakeasy</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Librer%C3%ADa%20Castelar&amp;ll=19.43032,-99.19842" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Librer%C3%ADa%20Castelar%2C%20Emilio%20Castelar%20135%2C%20Polanco%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article></div></div><div class="block" id="area-roma" style="--c: var(--roma);"><div class="block-head"><h3>Roma &amp; Condesa</h3><span>Leafy and lively, about 10 minutes by Uber</span></div><article class="card anchor" id="place-bazaar">
+    <span class="num diamond blank" aria-hidden="true"></span>
+    <div class="card-top"><h3>Neighborhood bazaars</h3><span class="range"></span></div>
+    <p class="note">A lot of neighborhoods hold weekend bazaars with local vendors: up-and-coming jewelers and artisan pieces. We wandered one in Roma Norte and found some really cool stuff.</p>
+    <div class="meta">
+      <span class="tag kind">Bazaars</span>
+      <span class="tag src">We went</span>
+      
+      <span class="tag">Weekends</span>
+      
+    </div></article><article class="card anchor" id="place-parquemexico">
+    <button class="num diamond" aria-label="Show Parque México on the map"><span>19</span></button>
+    <div class="card-top"><h3>Parque México</h3><span class="range">1.5 km SE of the hotel · ~25 min walk</span></div>
+    <p class="note">The leafy art deco park at the center of Condesa. Good for a slow walk, with cafés all around it.</p>
+    <div class="meta">
+      <span class="tag kind">Park</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Parque%20M%C3%A9xico&amp;ll=19.41186,-99.16981" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20M%C3%A9xico%2C%20Condesa%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><div class="nearby-head"><b>Eat &amp; drink nearby</b><span>All within a short walk of Parque México.</span></div><div class="nearby"><article class="card" id="place-maque">
+    <button class="num" aria-label="Show Maque on the map"><span>20</span></button>
+    <div class="card-top"><h3>Maque</h3><span class="range">0.2 km from Parque México</span></div>
+    <p class="note">Bakery and breakfast right across from Parque México.</p>
+    <div class="meta">
+      <span class="tag kind">Breakfast</span>
+      <span class="tag src">We went</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Maque&amp;ll=19.41036,-99.17122" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Maque%2C%20Ozuluama%204%2C%20Condesa%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-maizajo">
+    <button class="num" aria-label="Show Maizajo on the map"><span>21</span></button>
+    <div class="card-top"><h3>Maizajo</h3><span class="range">0.9 km from Parque México</span></div>
+    <p class="note">Tortillas made from fresh corn at the downstairs standing counter. We thought it was amazing. Upstairs is a full restaurant.</p>
+    <div class="meta">
+      <span class="tag kind">Tacos</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Sun until 7pm</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Maizajo&amp;ll=19.41494,-99.17814" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Maizajo%2C%20Fernando%20Montes%20de%20Oca%20113%2C%20Condesa%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-califa">
+    <button class="num" aria-label="Show El Califa on the map"><span>22</span></button>
+    <div class="card-top"><h3>El Califa</h3><span class="range">0.7 km from Parque México</span></div>
+    <p class="note">Reliable and easy, with branches all over the city.</p>
+    <div class="meta">
+      <span class="tag kind">Tacos</span>
+      <span class="tag src">We went</span><span class="tag src">Local pick</span>
+      
+      <span class="tag">Casual</span>
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=El%20Califa&amp;ll=19.40627,-99.17253" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Taquer%C3%ADa%20El%20Califa%2C%20Altata%2022%2C%20Condesa%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-contramar">
+    <button class="num" aria-label="Show Contramar on the map"><span>23</span></button>
+    <div class="card-top"><h3>Contramar</h3><span class="range">0.9 km from Parque México</span></div>
+    <p class="note">The famous long seafood lunch. It books out on weekends, and we couldn't get in. Entremar in Polanco has the same menu.</p>
+    <div class="meta">
+      <span class="tag kind">Seafood lunch</span>
+      <span class="tag src">Local pick</span>
+      <span class="tag reserve">Book ahead</span>
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=Contramar&amp;ll=19.4195,-99.1672" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Contramar%2C%20Durango%20200%2C%20Roma%20Norte%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article><article class="card" id="place-mezcaleria">
+    <button class="num" aria-label="Show La Mezcalería on the map"><span>24</span></button>
+    <div class="card-top"><h3>La Mezcalería</h3><span class="range">1.1 km from Parque México</span></div>
+    <p class="note">An easygoing mezcal bar by the Cibeles fountain.</p>
+    <div class="meta">
+      <span class="tag kind">Mezcal</span>
+      <span class="tag src">Local pick</span>
+      
+      
+      <span class="actions"><a class="btn primary" href="https://maps.apple.com/?q=La%20Mezcaler%C3%ADa&amp;ll=19.4207,-99.16517" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Mezcaler%C3%ADa%2C%20Monterrey%2047%2C%20Roma%20Norte%2C%20Mexico%20City" target="_blank" rel="noopener">Google Maps</a>
+    </span>
+    </div></article></div></div></section></div>
+  </div>
+
+  <section class="notes-wrap" aria-labelledby="notes-h">
+    <h2 id="notes-h">Field notes</h2>
+    <div class="notes">
+      <div><b>Uber everywhere</b><p>Cheap and quick, and it's how we got around. Anything past a 25-minute walk was an easy ride.</p></div>
+      <div><b>At the airport</b><p>Rideshares can't pick up at the curb. The official taxi desks in arrivals cost only a few dollars more, and that's what most of us used.</p></div>
+      <div><b>Weekend bars</b><p>Ruido, La Vista and Hanky Panky fill up on Friday and Saturday nights. A same-day reservation usually does it.</p></div>
+      <div><b>Pesos</b><p>Cash came in handy for lucha libre, taco counters and tips. Cards worked almost everywhere else.</p></div>
+      <div><b>Checked bags</b><p>One of our group lost a speaker from an outside pocket of a checked bag at the airport.</p></div>
+      <div><b>Hours</b><p>Hours were checked in mid-December 2026 and can shift. The map listings stay current.</p></div>
+    </div>
+  </section>
+
+  <div class="sheet-bg" id="sheetBg" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <button class="back" id="sheetBack" type="button"><span aria-hidden="true">←</span> Back to map</button>
+    <div id="sheetBody"></div>
+  </div>
+
+  <footer>
+    <p>Put together by Ben Sanders with Claude Code. The recommendations came from our December trip's group chat and a call with a Mexico City native; every address was verified and placed on the map from the hotel.</p>
+  </footer>
+</div>
+
+<script>
+const HOTEL = { name: "The Ritz-Carlton, Mexico City", lat: 19.42416, lng: -99.17578 };
+
+// Each day holds blocks: things to do (anchors), then eat & drink near them.
+// ref = the point "nearby" distances are measured from.
+// Each block has its own key (used for pin color and map zoom).
+const DAYS = [
+  { key:"fri", color:"fri", when:"Friday · Dec 18", title:"Lucha night", intro:"You've got lucha libre at Arena México.",
+    blocks:[
+      { key:"fri", title:"Arena México", sub:"Doctores, about 10 minutes by Uber",
+        anchors:["arena"], near:["hanky","lavista","ruido","atarantados"],
+        nearIntro:"All a few minutes from the arena, so they work the same night.",
+        ref:{ name:"the arena", lat:19.42461, lng:-99.15200 } },
+    ] },
+  { key:"around", color:"ink", when:"Whenever you have time", title:"Around the city", intro:"A few parts of town worth a look, each with its own things to do and good places to eat and drink nearby.",
+    blocks:[
+      { key:"chap", title:"Chapultepec", sub:"Walking distance from the hotel",
+        anchors:["antropologia","castillo"], near:["entremar","toledo"],
+        nearIntro:"Seafood just north of the museum, and a rooftop on the way back to the hotel.",
+        ref:null },
+      { key:"polanco", title:"Polanco", sub:"Polished and walkable, about 10 minutes by Uber",
+        anchors:["sonora","jumex","soumaya","antara"], near:["bonvi","buenabarra","moro","limantour","castelar"],
+        nearIntro:"Most of it sits around Parque Lincoln, a short walk from the museums.",
+        ref:{ name:"Parque Lincoln", lat:19.42965, lng:-99.19700 } },
+      { key:"roma", title:"Roma & Condesa", sub:"Leafy and lively, about 10 minutes by Uber",
+        anchors:["bazaar","parquemexico"], near:["maque","maizajo","califa","contramar","mezcaleria"],
+        nearIntro:"All within a short walk of Parque México.",
+        ref:{ name:"Parque México", lat:19.41186, lng:-99.16981 } },
+    ] },
+];
+
+// src: "tested" = our group went; "local" = picked by our Mexico City friend
+const PLACES = {
+  arena: { kind:"Lucha libre", name:"Lucha libre at Arena México", lat:19.42461, lng:-99.15200,
+    q:"Arena México, Doctor Lavista 197, Doctores, Mexico City", src:["tested"], tags:["Fri 8:30pm","Cash"],
+    note:"A highlight of our trip." },
+  hanky: { kind:"Drinks", name:"Hanky Panky", lat:19.42704, lng:-99.15565,
+    q:"Hanky Panky Cocktail Bar, Turín 52, Juárez, Mexico City", src:["tested"], tags:[], book:true,
+    reserve:"https://www.opentable.com/r/hanky-panky-cocktail-bar-ciudad-de-mexico",
+    note:"A world-ranked speakeasy. It was packed when we walked up on a Thursday; reservations help." },
+  lavista: { kind:"Drinks", name:"La Vista", lat:19.42541, lng:-99.15735,
+    q:"La Vista Bar, Dinamarca 86, Juárez, Mexico City", src:["tested","local"], tags:[], book:true,
+    note:"Small, inventive cocktail bar. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations." },
+  ruido: { kind:"Drinks", name:"Ruido", lat:19.42656, lng:-99.16098,
+    q:"Ruido, Havre 42, Juárez, Mexico City", src:["tested","local"], tags:["Wed–Sat from 6pm"], book:true,
+    reserve:"https://www.opentable.com/r/ruido-juarez",
+    note:"Vinyl listening bar with good food and a great room. One of our favorite bars of the trip. It fills up later in the evening." },
+  atarantados: { kind:"Late tacos", name:"Tacos Atarantados", lat:19.41803, lng:-99.15855,
+    q:"Tacos Atarantados, Córdoba 113, Roma Norte, Mexico City", src:["tested","local"], tags:["Open late"],
+    note:"Northern-style tacos into the small hours, and the house fries were a surprise hit." },
+
+  antropologia: { kind:"Museum", name:"Museo Nacional de Antropología", lat:19.42615, lng:-99.18665,
+    q:"Museo Nacional de Antropología, Mexico City", src:["tested","local"], tags:["Closed Mon"],
+    note:"Our favorite sight in the city. The Teotihuacan and Mexica halls are the standouts, and it rewards a couple of hours." },
+  castillo: { kind:"Castle & park", name:"Castillo de Chapultepec", lat:19.42046, lng:-99.18209,
+    q:"Castillo de Chapultepec, Mexico City", src:["tested"], tags:["Closed Mon"],
+    note:"A hilltop castle in the park with views straight down Reforma. Mornings are quieter, and it's an uphill walk to the top." },
+  entremar: { kind:"Seafood", name:"Entremar", lat:19.43380, lng:-99.18730,
+    q:"Entremar, Hegel 307, Polanco, Mexico City", src:["tested"], tags:[], book:true,
+    reserve:"https://www.opentable.com/r/entremar-mexico-city",
+    note:"Contramar's Polanco twin, with the same menu, and easier to book. The tuna tostadas are the famous dish." },
+  toledo: { kind:"Rooftop drinks", name:"Toledo Rooftop", lat:19.42206, lng:-99.17188,
+    q:"Toledo Rooftop, Avenida Chapultepec 461, Juárez, Mexico City", src:["tested","local"], tags:["Open daily from 1pm"],
+    reserve:"https://www.opentable.com/r/toledo-rooftop-ciudad-de-mexico",
+    note:"Rooftop drinks a short walk from the hotel. We got a walk-in table on a Thursday; weekends are busier." },
+
+  sonora: { kind:"Texas game · 2:30pm", name:"Sonora Grill Prime Masaryk", lat:19.43210, lng:-99.19600,
+    q:"Sonora Grill Prime Masaryk, Polanco, Mexico City", src:["local"], tags:["Sports on TV"],
+    reserve:"https://www.opentable.com/r/sonora-prime-masaryk-mexico-1",
+    note:"A lively steakhouse with sports on the TVs. Texas vs. Boise State kicks off at 2:30pm here, the same clock as Austin, so it could be a spot to catch it. A quick call can confirm they'll have it on." },
+  jumex: { kind:"Museum", name:"Museo Jumex", lat:19.44055, lng:-99.20364,
+    q:"Museo Jumex, Mexico City", src:["local"], tags:["Modern art"],
+    note:"Contemporary art in Nuevo Polanco, across the plaza from Soumaya and next to Antara." },
+  soumaya: { kind:"Museum", name:"Museo Soumaya", lat:19.44078, lng:-99.20457,
+    q:"Museo Soumaya, Plaza Carso, Mexico City", src:["local"], tags:["Free"],
+    note:"Free entry, and the silver-tiled building is worth seeing on its own." },
+  antara: { kind:"Shopping", name:"Antara", lat:19.43892, lng:-99.20227,
+    q:"Antara Fashion Hall, Mexico City", src:["local"], tags:[],
+    note:"An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink." },
+  bonvi: { kind:"Tacos", name:"La Bonvi", lat:19.43299, lng:-99.19734,
+    q:"La Bonvi, Anatole France 139, Polanco, Mexico City", src:["tested","local"], tags:["Dressed up"],
+    note:"Picaña tacos and a dressed-up crowd. Our local friend's first pick for tacos." },
+  buenabarra: { kind:"Mexican grill", name:"La Buena Barra", lat:19.43166, lng:-99.19361,
+    q:"La Buena Barra, Aristóteles 124, Polanco, Mexico City", src:["local"], tags:[],
+    reserve:"https://www.opentable.com/la-buena-barra-polanco",
+    note:"A Mexican grill on Masaryk. Our local friend recommends it over the Argentine steakhouses down the block." },
+  moro: { kind:"Churros", name:"Churrería El Moro", lat:19.42975, lng:-99.19625,
+    q:"Churrería El Moro, Julio Verne 90, Polanco, Mexico City", src:["local"], tags:[],
+    note:"Churros and hot chocolate by Parque Lincoln, a classic since 1935." },
+  limantour: { kind:"Cocktails", name:"Limantour", lat:19.43050, lng:-99.19715,
+    q:"Licorería Limantour, Oscar Wilde 9, Polanco, Mexico City", src:["local"], tags:["Outdoor seats"],
+    note:"One of the city's best-known cocktail bars, a block from Parque Lincoln, with lots of other bars in walking distance." },
+  castelar: { kind:"Speakeasy", name:"Librería Castelar", lat:19.43032, lng:-99.19842,
+    q:"Librería Castelar, Emilio Castelar 135, Polanco, Mexico City", src:["local"], tags:[],
+    note:"A speakeasy hidden behind a bookshelf, in the same building as El Japonez." },
+
+  bazaar: { kind:"Bazaars", name:"Neighborhood bazaars", noPin:true, src:["tested"], tags:["Weekends"],
+    note:"A lot of neighborhoods hold weekend bazaars with local vendors: up-and-coming jewelers and artisan pieces. We wandered one in Roma Norte and found some really cool stuff." },
+  parquemexico: { kind:"Park", name:"Parque México", lat:19.41186, lng:-99.16981,
+    q:"Parque México, Condesa, Mexico City", src:["local"], tags:[],
+    note:"The leafy art deco park at the center of Condesa. Good for a slow walk, with cafés all around it." },
+  maque: { kind:"Breakfast", name:"Maque", lat:19.41036, lng:-99.17122,
+    q:"Maque, Ozuluama 4, Condesa, Mexico City", src:["tested"], tags:[],
+    note:"Bakery and breakfast right across from Parque México." },
+  maizajo: { kind:"Tacos", name:"Maizajo", lat:19.41494, lng:-99.17814,
+    q:"Maizajo, Fernando Montes de Oca 113, Condesa, Mexico City", src:["tested","local"], tags:["Sun until 7pm"],
+    note:"Tortillas made from fresh corn at the downstairs standing counter. We thought it was amazing. Upstairs is a full restaurant." },
+  califa: { kind:"Tacos", name:"El Califa", lat:19.40627, lng:-99.17253,
+    q:"Taquería El Califa, Altata 22, Condesa, Mexico City", src:["tested","local"], tags:["Casual"],
+    note:"Reliable and easy, with branches all over the city." },
+  contramar: { kind:"Seafood lunch", name:"Contramar", lat:19.41950, lng:-99.16720,
+    q:"Contramar, Durango 200, Roma Norte, Mexico City", src:["local"], tags:[], book:true,
+    note:"The famous long seafood lunch. It books out on weekends, and we couldn't get in. Entremar in Polanco has the same menu." },
+  mezcaleria: { kind:"Mezcal", name:"La Mezcalería", lat:19.42070, lng:-99.16517,
+    q:"La Mezcalería, Monterrey 47, Roma Norte, Mexico City", src:["local"], tags:[],
+    note:"An easygoing mezcal bar by the Cibeles fountain." },
+};
+const SRC_LABEL = { tested:"We went", local:"Local pick" };
+
+// ---- geometry
+const toRad = d => d * Math.PI / 180;
+function rangeBearing(a, b) {
+  const R = 6371, dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
+  const km = 2 * R * Math.asin(Math.sqrt(h));
+  const y = Math.sin(dLng) * Math.cos(toRad(b.lat));
+  const x = Math.cos(toRad(a.lat))*Math.sin(toRad(b.lat)) - Math.sin(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.cos(dLng);
+  const brg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  return { km, brg, dir: ["N","NE","E","SE","S","SW","W","NW"][Math.round(brg / 45) % 8] };
+}
+const walkText = km => { const m = Math.max(5, Math.round(km * 1.3 * 12 / 5) * 5); return m <= 25 ? `~${m} min walk` : "Uber"; };
+
+// ---- number places in reading order
+const ORDER = [];
+DAYS.forEach(d => d.blocks.forEach(b => {
+  b.anchors.forEach(id => { const p = PLACES[id]; Object.assign(p, { id, day:b.key, sec:d, block:b, anchor:true }); ORDER.push(p); });
+  b.near.forEach(id => { const p = PLACES[id]; Object.assign(p, { id, day:b.key, sec:d, block:b, anchor:false }); ORDER.push(p); });
+}));
+let n = 0;
+ORDER.forEach(p => {
+  if (p.noPin) return;
+  p.n = ++n; p.rb = rangeBearing(HOTEL, p);
+  if (!p.anchor && p.block.ref) p.fromRef = rangeBearing(p.block.ref, p).km;
+});
+const PINNED = ORDER.filter(p => !p.noPin);
+
+// ---- map projection
+const B = { n: 19.4445, s: 19.4010, w: -99.2085, e: -99.1460 };
+const kx = Math.cos(toRad(19.423));
+const VW = 1000, VH = 760;
+const spanX = (B.e - B.w) * kx, spanY = B.n - B.s;
+const scale = Math.min(VW / spanX, VH / spanY);
+const offX = (VW - spanX * scale) / 2, offY = (VH - spanY * scale) / 2;
+const P = (lat, lng) => [offX + (lng - B.w) * kx * scale, offY + (B.n - lat) * scale];
+const pxPerKm = scale / 111.32;
+
+const svgNS = "http://www.w3.org/2000/svg";
+const map = document.getElementById("map");
+// The shareable copy ships a pre-built map and list so previews that don't run scripts still show everything.
+// In a real browser, clear that snapshot and rebuild the interactive version.
+map.innerHTML = ""; document.getElementById("days").innerHTML = "";
+function el(tag, attrs, parent) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  (parent || map).appendChild(node);
+  return node;
+}
+const pathOf = pts => pts.map((p, i) => (i ? "L" : "M") + P(p[0], p[1]).map(v => v.toFixed(1)).join(",")).join(" ");
+
+const gBase = el("g", {});
+el("path", { class:"park", d: pathOf([[19.4232,-99.2060],[19.4246,-99.1960],[19.4260,-99.1890],[19.4262,-99.1822],[19.4246,-99.1770],[19.4216,-99.1766],[19.4176,-99.1800],[19.4136,-99.1862],[19.4118,-99.1950],[19.4158,-99.2035],[19.4238,-99.2070]]) + " Z" }, gBase);
+el("path", { class:"park", d: pathOf([[19.4128,-99.1712],[19.4128,-99.1688],[19.4106,-99.1686],[19.4106,-99.1712]]) + " Z" }, gBase);
+el("path", { class:"park", d: pathOf([[19.4305,-99.1978],[19.4305,-99.1962],[19.4288,-99.1962],[19.4288,-99.1978]]) + " Z" }, gBase);
+const roads = [
+  { name:"PASEO DE LA REFORMA", w:7, pts:[[19.4238,-99.2065],[19.4252,-99.1960],[19.4266,-99.1895],[19.4272,-99.1866],[19.4242,-99.1760],[19.4258,-99.1712],[19.4270,-99.1677],[19.4300,-99.1610],[19.4340,-99.1530]], lbl:[19.4306,-99.1618,-32] },
+  { name:"MASARYK", w:4, pts:[[19.4322,-99.2040],[19.4318,-99.1960],[19.4312,-99.1860],[19.4307,-99.1795]], lbl:[19.4324,-99.1835,-2] },
+  { name:"AV. INSURGENTES", w:5, pts:[[19.4400,-99.1555],[19.4300,-99.1600],[19.4200,-99.1640],[19.4100,-99.1678],[19.4020,-99.1705]], lbl:[19.4060,-99.1660,-74] },
+];
+roads.forEach(r => { r.node = el("path", { class:"road", d: pathOf(r.pts) }, gBase); });
+const gLabels = el("g", {});
+roads.forEach(r => {
+  const [x, y] = P(r.lbl[0], r.lbl[1]);
+  el("text", { class:"roadlabel", x, y, "text-anchor":"middle", transform:`rotate(${r.lbl[2]} ${x} ${y})`, "data-fs":"10" }, gLabels).textContent = r.name;
+});
+const [hx, hy] = P(HOTEL.lat, HOTEL.lng);
+[1, 2, 3].forEach(km => {
+  el("circle", { class:"ring", cx:hx, cy:hy, r: km * pxPerKm, "data-sw":"1" }, gBase);
+  el("text", { class:"ringlabel", x: hx + 4, y: hy - km * pxPerKm - 4, "data-fs":"10" }, gLabels).textContent = km + " KM";
+});
+[["POLANCO",19.4378,-99.1940],["JUÁREZ",19.4292,-99.1585],["ROMA NORTE",19.4150,-99.1610],["CONDESA",19.4080,-99.1800],["DOCTORES",19.4195,-99.1535],["NUEVO POLANCO",19.4432,-99.1990]]
+  .forEach(([t, la, ln]) => { const [x, y] = P(la, ln); el("text", { class:"hood", x, y, "text-anchor":"middle", "data-fs":"15" }, gLabels).textContent = t; });
+[["Bosque de Chapultepec",19.4160,-99.1925],["Ángel de la Independencia",19.4280,-99.1677]]
+  .forEach(([t, la, ln]) => { const [x, y] = P(la, ln); el("text", { class:"landmark", x, y, "text-anchor":"middle", "data-fs":"12" }, gLabels).textContent = t; });
+{ const [x, y] = P(19.42700, -99.16767); el("circle", { cx:x, cy:y, r:3, fill:"var(--muted)", "data-r":"3" }, gBase); }
+
+const gHome = el("g", { class:"home" });
+const homeStar = el("path", {}, gHome);
+const homeLabel = el("text", { class:"homelabel", "text-anchor":"middle" }, gHome);
+homeLabel.textContent = "THE RITZ-CARLTON";
+
+const gPins = el("g", {});
+const pinLabel = el("text", { class:"pinlabel" });
+PINNED.forEach(p => {
+  const [x, y] = P(p.lat, p.lng); p.x = x; p.y = y;
+  const g = el("g", { class:"pin", tabindex:"0", role:"button", "aria-label": `${p.n}. ${p.name}` }, gPins);
+  p.shape = p.anchor
+    ? el("rect", { fill:`var(--${p.day})`, transform:`rotate(45 ${x} ${y})` }, g)
+    : el("circle", { cx:x, cy:y, fill:`var(--${p.day})` }, g);
+  p.label = el("text", { x, y }, g); p.label.textContent = p.n;
+  g.addEventListener("click", () => { select(p.id, "map"); openSheet(p); });
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(p.id, "map"); openSheet(p); } });
+  p.g = g;
+});
+
+// ---- zoom + sizing (k = map units per screen pixel, so pins keep a constant on-screen size)
+let vb = [0, 0, VW, VH], selected = null, activeDay = "all", k = 1;
+function sizeForZoom() {
+  k = vb[2] / (map.clientWidth || VW);
+  const z = vb[2] / VW;
+  PINNED.forEach(p => {
+    const sel = p.id === selected, r = (sel ? 13 : 10) * k;
+    if (p.anchor) {
+      const s = r * 1.62;
+      p.shape.setAttribute("x", p.x - s / 2); p.shape.setAttribute("y", p.y - s / 2);
+      p.shape.setAttribute("width", s); p.shape.setAttribute("height", s); p.shape.setAttribute("rx", 2.5 * k);
+    } else p.shape.setAttribute("r", r);
+    p.shape.setAttribute("stroke-width", (sel ? 2.8 : 2) * k);
+    p.label.setAttribute("font-size", 10.5 * k);
+  });
+  map.querySelectorAll("[data-fs]").forEach(nd => nd.setAttribute("font-size", Math.max(nd.dataset.fs * .8, 8.5) * k));
+  map.querySelectorAll("[data-sw]").forEach(nd => nd.setAttribute("stroke-width", nd.dataset.sw * k));
+  map.querySelectorAll("[data-r]").forEach(nd => nd.setAttribute("r", nd.dataset.r * k));
+  roads.forEach(r => r.node.setAttribute("stroke-width", r.w * Math.max(z, .5)));
+  const s = 12.5 * k, pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .45 : s;
+    pts.push((i ? "L" : "M") + (hx + rr * Math.cos(a)).toFixed(1) + "," + (hy + rr * Math.sin(a)).toFixed(1));
+  }
+  homeStar.setAttribute("d", pts.join(" ") + "Z");
+  homeLabel.setAttribute("x", hx); homeLabel.setAttribute("y", hy - s * 1.5);
+  homeLabel.setAttribute("font-size", 10 * k); homeLabel.setAttribute("stroke-width", 3 * k);
+  placeLabel();
+}
+function fitTo(points) {
+  if (!points) vb = [0, 0, VW, VH];
+  else {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    let x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
+    const pad = 60; x1 -= pad; x2 += pad; y1 -= pad; y2 += pad;
+    const w0 = x2 - x1, h0 = y2 - y1, ar = VW / VH;
+    if (w0 / h0 > ar) { const nh = w0 / ar; vb = [x1, y1 - (nh - h0) / 2, w0, nh]; }
+    else { const nw = h0 * ar; vb = [x1 - (nw - w0) / 2, y1, nw, h0]; }
+  }
+  map.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
+  sizeForZoom();
+}
+function showDay(day) {
+  activeDay = day;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.day === day)));
+  PINNED.forEach(p => p.g.classList.toggle("dim", day !== "all" && p.day !== day));
+  if (day === "all") fitTo(null);
+  else {
+    const pts = PINNED.filter(p => p.day === day).map(p => [p.x, p.y]);
+    if (day === "chap") pts.push([hx, hy]);   // keep the hotel in view next door
+    fitTo(pts);
+  }
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showDay(t.dataset.day)));
+
+// ---- day lists
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const apple = p => `https://maps.apple.com/?q=${encodeURIComponent(p.name)}&ll=${p.lat},${p.lng}`;
+const google = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}`;
+function rangeText(p) {
+  if (p.noPin) return "";
+  if (p.fromRef != null) return `${p.fromRef.toFixed(1)} km from ${p.block.ref.name}`;
+  return `${p.rb.km.toFixed(1)} km ${p.rb.dir} of the hotel · ${walkText(p.rb.km)}`;
+}
+function actionsHTML(p) {
+  if (p.noPin) return "";
+  return `<a class="btn primary" href="${apple(p)}" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn" href="${google(p)}" target="_blank" rel="noopener">Google Maps</a>
+    ${p.reserve ? `<a class="btn" href="${p.reserve}" target="_blank" rel="noopener">Reserve</a>` : ""}`;
+}
+function badgeHTML(p) {
+  if (p.noPin) return `<span class="num ${p.anchor ? "diamond " : ""}blank" aria-hidden="true"></span>`;
+  return `<button class="num${p.anchor ? " diamond" : ""}" aria-label="Show ${esc(p.name)} on the map"><span>${p.n}</span></button>`;
+}
+function cardHTML(p) {
+  return `
+    ${badgeHTML(p)}
+    <div class="card-top"><h3>${esc(p.name)}</h3><span class="range">${rangeText(p)}</span></div>
+    <p class="note">${esc(p.note)}</p>
+    <div class="meta">
+      <span class="tag kind">${esc(p.kind)}</span>
+      ${p.src.map(s => `<span class="tag src">${SRC_LABEL[s]}</span>`).join("")}
+      ${p.book ? `<span class="tag reserve">Book ahead</span>` : ""}
+      ${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+      ${p.noPin ? "" : `<span class="actions">${actionsHTML(p)}</span>`}
+    </div>`;
+}
+function makeCard(p) {
+  const c = document.createElement("article");
+  c.className = "card" + (p.anchor ? " anchor" : ""); c.id = "place-" + p.id;
+  c.innerHTML = cardHTML(p);
+  if (!p.noPin) c.querySelector(".num").addEventListener("click", () => select(p.id, "list"));
+  p.card = c;
+  return c;
+}
+const daysEl = document.getElementById("days");
+DAYS.forEach(d => {
+  const sec = document.createElement("section");
+  sec.className = "day"; sec.id = "day-" + d.key; sec.style.setProperty("--c", `var(--${d.color})`);
+  sec.innerHTML = `<div class="day-head"><span class="when">${d.when}</span><h2>${d.title}</h2><p>${d.intro}</p></div>`;
+  d.blocks.forEach(b => {
+    const blk = document.createElement("div");
+    blk.className = "block"; blk.id = "area-" + b.key; blk.style.setProperty("--c", `var(--${b.key})`);
+    blk.innerHTML = `<div class="block-head"><h3>${b.title}</h3><span>${b.sub}</span></div>`;
+    b.anchors.forEach(id => blk.appendChild(makeCard(PLACES[id])));
+    const nh = document.createElement("div");
+    nh.className = "nearby-head";
+    nh.innerHTML = `<b>Eat &amp; drink nearby</b><span>${b.nearIntro}</span>`;
+    blk.appendChild(nh);
+    const list = document.createElement("div");
+    list.className = "nearby";
+    b.near.forEach(id => list.appendChild(makeCard(PLACES[id])));
+    blk.appendChild(list);
+    sec.appendChild(blk);
+  });
+  daysEl.appendChild(sec);
+});
+
+// ---- detail sheet
+const sheet = document.getElementById("sheet"), sheetBg = document.getElementById("sheetBg");
+const sheetBody = document.getElementById("sheetBody"), sheetBack = document.getElementById("sheetBack");
+let sheetFor = null;
+function openSheet(p) {
+  sheetFor = p;
+  const d = p.sec;
+  sheet.style.setProperty("--c", `var(--${p.day})`);
+  const where = d.key === "fri" ? d.when : p.block.title;
+  const context = p.anchor ? where : `${where} · Eat & drink nearby`;
+  const fromRef = p.fromRef != null ? `<span class="range">${p.fromRef.toFixed(1)} km from ${p.block.ref.name}</span>` : "";
+  sheetBody.innerHTML = `
+    <div style="display:grid;gap:10px">
+      <span class="when">${context}</span>
+      <div class="sheet-title"><span class="num${p.anchor ? " diamond" : ""}" style="background:var(--${p.day})"><span>${p.n}</span></span><h2 id="sheetTitle">${esc(p.name)}</h2></div>
+      <div class="rangeblock">
+        <span class="range">${p.rb.km.toFixed(1)} km ${p.rb.dir} of the hotel · bearing ${String(Math.round(p.rb.brg)).padStart(3, "0")}° · ${walkText(p.rb.km)}</span>
+        ${fromRef}
+      </div>
+      <p class="note">${esc(p.note)}</p>
+      <div class="meta" style="margin-top:0">
+        <span class="tag kind">${esc(p.kind)}</span>
+        ${p.src.map(s => `<span class="tag src">${SRC_LABEL[s]}</span>`).join("")}
+        ${p.book ? `<span class="tag reserve">Book ahead</span>` : ""}
+        ${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+        <span class="actions">${actionsHTML(p)}</span>
+      </div>
+    </div>`;
+  sheetBg.hidden = false; sheet.hidden = false;
+  sheet.scrollTop = 0;
+  sheetBack.focus({ preventScroll: true });
+}
+const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+function closeSheet() {
+  if (sheet.hidden) return;
+  sheet.hidden = true; sheetBg.hidden = true;
+  const frame = document.querySelector(".mapframe"), r = frame.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight) frame.scrollIntoView({ behavior: smooth(), block: "center" });
+  if (sheetFor) sheetFor.g.focus({ preventScroll: true });
+}
+sheetBack.addEventListener("click", closeSheet);
+sheetBg.addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+// ---- selection
+function placeLabel() {
+  const p = selected && PLACES[selected];
+  if (!p || p.noPin) { pinLabel.textContent = ""; return; }
+  const fs = 13 * k;
+  const right = p.x < vb[0] + vb[2] * 0.62;
+  pinLabel.textContent = p.name;
+  pinLabel.setAttribute("font-size", fs);
+  pinLabel.setAttribute("stroke-width", fs * .3);
+  pinLabel.setAttribute("text-anchor", right ? "start" : "end");
+  pinLabel.setAttribute("x", p.x + (right ? 1 : -1) * fs * 1.5);
+  pinLabel.setAttribute("y", p.y + fs * .35);
+  map.appendChild(pinLabel);
+}
+function select(id, from) {
+  selected = id;
+  const p = PLACES[id];
+  PINNED.forEach(q => { q.g.classList.toggle("sel", q.id === id); q.card.classList.toggle("sel", q.id === id); });
+  gPins.appendChild(p.g);
+  const inView = p.x > vb[0] && p.x < vb[0] + vb[2] && p.y > vb[1] && p.y < vb[1] + vb[3];
+  if (activeDay !== "all" && (activeDay !== p.day || !inView)) showDay(p.day);
+  else sizeForZoom();
+  if (from === "list" && window.innerWidth <= 900) document.querySelector(".mapframe").scrollIntoView({ behavior: smooth(), block: "center" });
+}
+
+showDay("all");
+window.addEventListener("resize", sizeForZoom);
+</script>
+</body>
+</html>
