@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: field-map concept, read in trip order. Home base (the Ritz) is the origin; every place carries
-   range + bearing from it. Phone: header → map → Friday → Saturday → Sunday → notes.
+   distance from it. Phone: header → map → Friday → Saturday → Sunday → notes.
    Desktop: sticky map on the left, the days on the right. Pins are colored by day. */
 :root {
   --bg: #F1F3EE;
@@ -312,8 +312,8 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
 
     <div class="days" id="days"><section class="day" id="day-fri" style="--c: var(--fri);"><div class="day-head"><span class="when">Friday · Dec 18</span><h2>Lucha night</h2><p>You've got lucha libre at Arena México.</p></div><div class="block" id="area-fri" style="--c: var(--fri);"><div class="block-head"><h3>Arena México</h3><span>Doctores, about 10 minutes by Uber</span></div><article class="card anchor" id="place-arena">
     <button class="num diamond" aria-label="Show Lucha libre at Arena México on the map"><span>1</span></button>
-    <div class="card-top"><h3>Lucha libre at Arena México</h3><span class="range">2.5 km E of the hotel · Uber</span></div>
-    <p class="note">A highlight of our trip.</p>
+    <div class="card-top"><h3>Lucha libre at Arena México</h3><span class="range">2.5 km from the hotel · Uber</span></div>
+    
     <div class="meta">
       <span class="tag kind">Lucha libre</span>
       <span class="tag src">We went</span>
@@ -341,9 +341,9 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </div></article><article class="card" id="place-lavista">
     <button class="num" aria-label="Show La Vista on the map"><span>3</span></button>
     <div class="card-top"><h3>La Vista</h3><span class="range">0.6 km from the arena</span></div>
-    <p class="note">Small, inventive cocktail bar. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations.</p>
+    <p class="note">Small, inventive cocktail bar that spins vinyl. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations.</p>
     <div class="meta">
-      <span class="tag kind">Drinks</span>
+      <span class="tag kind">Cocktails &amp; vinyl</span>
       <span class="tag src">We went</span><span class="tag src">Local pick</span>
       <span class="tag reserve">Book ahead</span>
       
@@ -382,7 +382,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </span>
     </div></article></div></div></section><section class="day" id="day-around" style="--c: var(--ink);"><div class="day-head"><span class="when">Whenever you have time</span><h2>Around the city</h2><p>A few parts of town worth a look, each with its own things to do and good places to eat and drink nearby.</p></div><div class="block" id="area-chap" style="--c: var(--chap);"><div class="block-head"><h3>Chapultepec</h3><span>Walking distance from the hotel</span></div><article class="card anchor" id="place-antropologia">
     <button class="num diamond" aria-label="Show Museo Nacional de Antropología on the map"><span>6</span></button>
-    <div class="card-top"><h3>Museo Nacional de Antropología</h3><span class="range">1.2 km W of the hotel · ~20 min walk</span></div>
+    <div class="card-top"><h3>Museo Nacional de Antropología</h3><span class="range">1.2 km from the hotel · ~20 min walk</span></div>
     <p class="note">Our favorite sight in the city. The Teotihuacan and Mexica halls are the standouts, and it rewards a couple of hours.</p>
     <div class="meta">
       <span class="tag kind">Museum</span>
@@ -396,7 +396,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </span>
     </div></article><article class="card anchor" id="place-castillo">
     <button class="num diamond" aria-label="Show Castillo de Chapultepec on the map"><span>7</span></button>
-    <div class="card-top"><h3>Castillo de Chapultepec</h3><span class="range">0.8 km SW of the hotel · ~10 min walk</span></div>
+    <div class="card-top"><h3>Castillo de Chapultepec</h3><span class="range">0.8 km from the hotel · ~10 min walk</span></div>
     <p class="note">A hilltop castle in the park with views straight down Reforma. Mornings are quieter, and it's an uphill walk to the top.</p>
     <div class="meta">
       <span class="tag kind">Castle &amp; park</span>
@@ -410,10 +410,10 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </span>
     </div></article><div class="nearby-head"><b>Eat &amp; drink nearby</b><span>Seafood just north of the museum, and a rooftop on the way back to the hotel.</span></div><div class="nearby"><article class="card" id="place-entremar">
     <button class="num" aria-label="Show Entremar on the map"><span>8</span></button>
-    <div class="card-top"><h3>Entremar</h3><span class="range">1.6 km NW of the hotel · ~25 min walk</span></div>
-    <p class="note">Contramar's Polanco twin, with the same menu, and easier to book. The tuna tostadas are the famous dish.</p>
+    <div class="card-top"><h3>Entremar</h3><span class="range">1.6 km from the hotel · ~25 min walk</span></div>
+    <p class="note">Mexican seafood from the Contramar team, with the same menu and easier to book. The tuna tostadas and the grilled whole fish (pescado a la talla) are the famous dishes.</p>
     <div class="meta">
-      <span class="tag kind">Seafood</span>
+      <span class="tag kind">Mexican seafood</span>
       <span class="tag src">We went</span>
       <span class="tag reserve">Book ahead</span>
       
@@ -424,7 +424,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     <a class="btn" href="https://www.opentable.com/r/entremar-mexico-city" target="_blank" rel="noopener">Reserve</a></span>
     </div></article><article class="card" id="place-toledo">
     <button class="num" aria-label="Show Toledo Rooftop on the map"><span>9</span></button>
-    <div class="card-top"><h3>Toledo Rooftop</h3><span class="range">0.5 km SE of the hotel · ~5 min walk</span></div>
+    <div class="card-top"><h3>Toledo Rooftop</h3><span class="range">0.5 km from the hotel · ~5 min walk</span></div>
     <p class="note">Rooftop drinks a short walk from the hotel. We got a walk-in table on a Thursday; weekends are busier.</p>
     <div class="meta">
       <span class="tag kind">Rooftop drinks</span>
@@ -438,7 +438,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     <a class="btn" href="https://www.opentable.com/r/toledo-rooftop-ciudad-de-mexico" target="_blank" rel="noopener">Reserve</a></span>
     </div></article></div></div><div class="block" id="area-polanco" style="--c: var(--polanco);"><div class="block-head"><h3>Polanco</h3><span>Polished and walkable, about 10 minutes by Uber</span></div><article class="card anchor" id="place-sonora">
     <button class="num diamond" aria-label="Show Sonora Grill Prime Masaryk on the map"><span>10</span></button>
-    <div class="card-top"><h3>Sonora Grill Prime Masaryk</h3><span class="range">2.3 km NW of the hotel · Uber</span></div>
+    <div class="card-top"><h3>Sonora Grill Prime Masaryk</h3><span class="range">2.3 km from the hotel · Uber</span></div>
     <p class="note">A lively steakhouse with sports on the TVs. Texas vs. Boise State kicks off at 2:30pm here, the same clock as Austin, so it could be a spot to catch it. A quick call can confirm they'll have it on.</p>
     <div class="meta">
       <span class="tag kind">Texas game · 2:30pm</span>
@@ -452,8 +452,8 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     <a class="btn" href="https://www.opentable.com/r/sonora-prime-masaryk-mexico-1" target="_blank" rel="noopener">Reserve</a></span>
     </div></article><article class="card anchor" id="place-jumex">
     <button class="num diamond" aria-label="Show Museo Jumex on the map"><span>11</span></button>
-    <div class="card-top"><h3>Museo Jumex</h3><span class="range">3.4 km NW of the hotel · Uber</span></div>
-    <p class="note">Contemporary art in Nuevo Polanco, across the plaza from Soumaya and next to Antara.</p>
+    <div class="card-top"><h3>Museo Jumex</h3><span class="range">3.4 km from the hotel · Uber</span></div>
+    <p class="note">We didn't make it here, but if you're into contemporary art it's a good one. It sits across the plaza from Soumaya and next to Antara.</p>
     <div class="meta">
       <span class="tag kind">Museum</span>
       <span class="tag src">Local pick</span>
@@ -466,8 +466,8 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </span>
     </div></article><article class="card anchor" id="place-soumaya">
     <button class="num diamond" aria-label="Show Museo Soumaya on the map"><span>12</span></button>
-    <div class="card-top"><h3>Museo Soumaya</h3><span class="range">3.5 km NW of the hotel · Uber</span></div>
-    <p class="note">Free entry, and the silver-tiled building is worth seeing on its own.</p>
+    <div class="card-top"><h3>Museo Soumaya</h3><span class="range">3.5 km from the hotel · Uber</span></div>
+    <p class="note">We didn't make it here, but if you're into art and sculpture (it has a big Rodin collection) it's a good one. Free entry, and the silver-tiled building is worth seeing on its own.</p>
     <div class="meta">
       <span class="tag kind">Museum</span>
       <span class="tag src">Local pick</span>
@@ -480,8 +480,8 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </span>
     </div></article><article class="card anchor" id="place-antara">
     <button class="num diamond" aria-label="Show Antara on the map"><span>13</span></button>
-    <div class="card-top"><h3>Antara</h3><span class="range">3.2 km NW of the hotel · Uber</span></div>
-    <p class="note">An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink.</p>
+    <div class="card-top"><h3>Antara</h3><span class="range">3.2 km from the hotel · Uber</span></div>
+    <p class="note">We didn't make it here, but if you're into shopping it's a good one. An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink.</p>
     <div class="meta">
       <span class="tag kind">Shopping</span>
       <span class="tag src">Local pick</span>
@@ -562,7 +562,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     
     
     </span>
-    </div></article></div></div><div class="block" id="area-roma" style="--c: var(--roma);"><div class="block-head"><h3>Roma &amp; Condesa</h3><span>Leafy and lively, about 10 minutes by Uber</span></div><article class="card anchor" id="place-bazaar">
+    </div></article></div></div><div class="block" id="area-roma" style="--c: var(--roma);"><div class="block-head"><h3>Roma &amp; Condesa</h3><span>Tree-shaded streets packed with cafés, shops and bars, so it's easy to wander for hours. About 10 minutes by Uber</span></div><article class="card anchor" id="place-bazaar">
     <span class="num diamond blank" aria-hidden="true"></span>
     <div class="card-top"><h3>Neighborhood bazaars</h3><span class="range"></span></div>
     <p class="note">A lot of neighborhoods hold weekend bazaars with local vendors: up-and-coming jewelers and artisan pieces. We wandered one in Roma Norte and found some really cool stuff.</p>
@@ -574,7 +574,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
       
     </div></article><article class="card anchor" id="place-parquemexico">
     <button class="num diamond" aria-label="Show Parque México on the map"><span>19</span></button>
-    <div class="card-top"><h3>Parque México</h3><span class="range">1.5 km SE of the hotel · ~25 min walk</span></div>
+    <div class="card-top"><h3>Parque México</h3><span class="range">1.5 km from the hotel · ~25 min walk</span></div>
     <p class="note">The leafy art deco park at the center of Condesa. Good for a slow walk, with cafés all around it.</p>
     <div class="meta">
       <span class="tag kind">Park</span>
@@ -603,7 +603,7 @@ footer p { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
     </div></article><article class="card" id="place-maizajo">
     <button class="num" aria-label="Show Maizajo on the map"><span>21</span></button>
     <div class="card-top"><h3>Maizajo</h3><span class="range">0.9 km from Parque México</span></div>
-    <p class="note">Tortillas made from fresh corn at the downstairs standing counter. We thought it was amazing. Upstairs is a full restaurant.</p>
+    <p class="note">Two floors. We went to the bottom floor, a standing taco bar with tortillas made from fresh corn, and thought it was amazing. Upstairs is a sit-down restaurant that's in the Michelin Guide.</p>
     <div class="meta">
       <span class="tag kind">Tacos</span>
       <span class="tag src">We went</span><span class="tag src">Local pick</span>
@@ -694,7 +694,7 @@ const DAYS = [
         anchors:["sonora","jumex","soumaya","antara"], near:["bonvi","buenabarra","moro","limantour","castelar"],
         nearIntro:"Most of it sits around Parque Lincoln, a short walk from the museums.",
         ref:{ name:"Parque Lincoln", lat:19.42965, lng:-99.19700 } },
-      { key:"roma", title:"Roma & Condesa", sub:"Leafy and lively, about 10 minutes by Uber",
+      { key:"roma", title:"Roma & Condesa", sub:"Tree-shaded streets packed with cafés, shops and bars, so it's easy to wander for hours. About 10 minutes by Uber",
         anchors:["bazaar","parquemexico"], near:["maque","maizajo","califa","contramar"],
         nearIntro:"All within a short walk of Parque México.",
         ref:{ name:"Parque México", lat:19.41186, lng:-99.16981 } },
@@ -705,14 +705,14 @@ const DAYS = [
 const PLACES = {
   arena: { ig:"cmll_mx", web:"https://cmll.com/", kind:"Lucha libre", name:"Lucha libre at Arena México", lat:19.42461, lng:-99.15200,
     q:"Arena México, Doctor Lavista 197, Doctores, Mexico City", src:["tested"], tags:["Fri 8:30pm","Cash"],
-    note:"A highlight of our trip." },
+    note:"" },
   hanky: { ig:"hankypankydf", kind:"Drinks", name:"Hanky Panky", lat:19.42704, lng:-99.15565,
     q:"Hanky Panky Cocktail Bar, Turín 52, Juárez, Mexico City", src:["tested"], tags:[], book:true,
     reserve:"https://www.opentable.com/r/hanky-panky-cocktail-bar-ciudad-de-mexico",
     note:"A world-ranked speakeasy. It was packed when we walked up on a Thursday; reservations help." },
-  lavista: { ig:"lavista.bar", kind:"Drinks", name:"La Vista", lat:19.42541, lng:-99.15735,
+  lavista: { ig:"lavista.bar", kind:"Cocktails & vinyl", name:"La Vista", lat:19.42541, lng:-99.15735,
     q:"La Vista Bar, Dinamarca 86, Juárez, Mexico City", src:["tested","local"], tags:[], book:true,
-    note:"Small, inventive cocktail bar. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations." },
+    note:"Small, inventive cocktail bar that spins vinyl. Intimate, upscale and happening, and a good place to end the night. Easy for a party of three to find seats, and it takes reservations." },
   ruido: { ig:"ruido_bar", kind:"Drinks", name:"Ruido", lat:19.42656, lng:-99.16098,
     q:"Ruido, Havre 42, Juárez, Mexico City", src:["tested","local"], tags:["Wed–Sat from 6pm"], book:true,
     reserve:"https://www.opentable.com/r/ruido-juarez",
@@ -727,10 +727,10 @@ const PLACES = {
   castillo: { web:"https://mnh.inah.gob.mx/", kind:"Castle & park", name:"Castillo de Chapultepec", lat:19.42046, lng:-99.18209,
     q:"Castillo de Chapultepec, Mexico City", src:["tested"], tags:["Closed Mon"],
     note:"A hilltop castle in the park with views straight down Reforma. Mornings are quieter, and it's an uphill walk to the top." },
-  entremar: { kind:"Seafood", name:"Entremar", lat:19.43380, lng:-99.18730,
+  entremar: { kind:"Mexican seafood", name:"Entremar", lat:19.43380, lng:-99.18730,
     q:"Entremar, Hegel 307, Polanco, Mexico City", src:["tested"], tags:[], book:true,
     reserve:"https://www.opentable.com/r/entremar-mexico-city",
-    note:"Contramar's Polanco twin, with the same menu, and easier to book. The tuna tostadas are the famous dish." },
+    note:"Mexican seafood from the Contramar team, with the same menu and easier to book. The tuna tostadas and the grilled whole fish (pescado a la talla) are the famous dishes." },
   toledo: { ig:"toledorooftop", web:"https://toledorooftop.com/", kind:"Rooftop drinks", name:"Toledo Rooftop", lat:19.42206, lng:-99.17188,
     q:"Toledo Rooftop, Avenida Chapultepec 461, Juárez, Mexico City", src:["tested","local"], tags:["Open daily from 1pm"],
     reserve:"https://www.opentable.com/r/toledo-rooftop-ciudad-de-mexico",
@@ -742,13 +742,13 @@ const PLACES = {
     note:"A lively steakhouse with sports on the TVs. Texas vs. Boise State kicks off at 2:30pm here, the same clock as Austin, so it could be a spot to catch it. A quick call can confirm they'll have it on." },
   jumex: { ig:"museojumex", web:"https://www.fundacionjumex.org/", kind:"Museum", name:"Museo Jumex", lat:19.44055, lng:-99.20364,
     q:"Museo Jumex, Mexico City", src:["local"], tags:["Modern art"],
-    note:"Contemporary art in Nuevo Polanco, across the plaza from Soumaya and next to Antara." },
+    note:"We didn't make it here, but if you're into contemporary art it's a good one. It sits across the plaza from Soumaya and next to Antara." },
   soumaya: { ig:"elmuseosoumaya", web:"https://www.museosoumaya.org/", kind:"Museum", name:"Museo Soumaya", lat:19.44078, lng:-99.20457,
     q:"Museo Soumaya, Plaza Carso, Mexico City", src:["local"], tags:["Free"],
-    note:"Free entry, and the silver-tiled building is worth seeing on its own." },
+    note:"We didn't make it here, but if you're into art and sculpture (it has a big Rodin collection) it's a good one. Free entry, and the silver-tiled building is worth seeing on its own." },
   antara: { ig:"antara_mx", web:"https://www.antara.com.mx/", kind:"Shopping", name:"Antara", lat:19.43892, lng:-99.20227,
     q:"Antara Fashion Hall, Mexico City", src:["local"], tags:[],
-    note:"An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink." },
+    note:"We didn't make it here, but if you're into shopping it's a good one. An open-air mall next to the museums. Clean, safe and walkable, and decorated for Christmas, with plenty of places to eat and drink." },
   bonvi: { ig:"labonvi.mx", kind:"Tacos", name:"La Bonvi", lat:19.43299, lng:-99.19734,
     q:"La Bonvi, Anatole France 139, Polanco, Mexico City", src:["tested","local"], tags:["Dressed up"],
     note:"Picaña tacos and a dressed-up crowd. Our local friend's first pick for tacos." },
@@ -776,7 +776,7 @@ const PLACES = {
     note:"Bakery and breakfast right across from Parque México." },
   maizajo: { ig:"maizajo", web:"https://www.maizajo.com/", kind:"Tacos", name:"Maizajo", lat:19.41494, lng:-99.17814,
     q:"Maizajo, Fernando Montes de Oca 113, Condesa, Mexico City", src:["tested","local"], tags:["Sun until 7pm"],
-    note:"Tortillas made from fresh corn at the downstairs standing counter. We thought it was amazing. Upstairs is a full restaurant." },
+    note:"Two floors. We went to the bottom floor, a standing taco bar with tortillas made from fresh corn, and thought it was amazing. Upstairs is a sit-down restaurant that's in the Michelin Guide." },
   califa: { kind:"Tacos", name:"El Califa", lat:19.40627, lng:-99.17253,
     q:"Taquería El Califa, Altata 22, Condesa, Mexico City", src:["tested","local"], tags:["Casual"],
     note:"Reliable and easy, with branches all over the city." },
@@ -952,7 +952,7 @@ const google = p => `https://www.google.com/maps/search/?api=1&query=${encodeURI
 function rangeText(p) {
   if (p.noPin) return "";
   if (p.fromRef != null) return `${p.fromRef.toFixed(1)} km from ${p.block.ref.name}`;
-  return `${p.rb.km.toFixed(1)} km ${p.rb.dir} of the hotel · ${walkText(p.rb.km)}`;
+  return `${p.rb.km.toFixed(1)} km from the hotel · ${walkText(p.rb.km)}`;
 }
 function actionsHTML(p) {
   if (p.noPin) return "";
@@ -970,7 +970,7 @@ function cardHTML(p) {
   return `
     ${badgeHTML(p)}
     <div class="card-top"><h3>${esc(p.name)}</h3><span class="range">${rangeText(p)}</span></div>
-    <p class="note">${esc(p.note)}</p>
+    ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
     <div class="meta">
       <span class="tag kind">${esc(p.kind)}</span>
       ${p.src.map(s => `<span class="tag src">${SRC_LABEL[s]}</span>`).join("")}
@@ -1026,10 +1026,10 @@ function openSheet(p) {
       <span class="when">${context}</span>
       <div class="sheet-title"><span class="num${p.anchor ? " diamond" : ""}" style="background:var(--${p.day})"><span>${p.n}</span></span><h2 id="sheetTitle">${esc(p.name)}</h2></div>
       <div class="rangeblock">
-        <span class="range">${p.rb.km.toFixed(1)} km ${p.rb.dir} of the hotel · bearing ${String(Math.round(p.rb.brg)).padStart(3, "0")}° · ${walkText(p.rb.km)}</span>
+        <span class="range">${p.rb.km.toFixed(1)} km from the hotel · ${walkText(p.rb.km)}</span>
         ${fromRef}
       </div>
-      <p class="note">${esc(p.note)}</p>
+      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
       <div class="meta" style="margin-top:0">
         <span class="tag kind">${esc(p.kind)}</span>
         ${p.src.map(s => `<span class="tag src">${SRC_LABEL[s]}</span>`).join("")}
